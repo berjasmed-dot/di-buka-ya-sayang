@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surat Permintaan Maaf</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffe5ec, #ffc2d1);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        /* Tampilan Pop-up Awal (Form Nama) */
+        .overlay-name {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 229, 236, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            transition: opacity 0.5s ease, visibility 0.5s;
+        }
+
+        .overlay-name.hide {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .name-box {
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .name-box h2 {
+            color: #ff4d6d;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+
+        .name-box input {
+            width: 100%;
+            padding: 12px 20px;
+            margin: 15px 0;
+            border: 2px solid #ffcdb2;
+            border-radius: 25px;
+            font-size: 1rem;
+            outline: none;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+
+        .name-box input:focus {
+            border-color: #ff4d6d;
+        }
+
+        /* Kontainer Utama Surat */
+        .envelope-container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            display: none; /* Disembunyikan dulu sampai nama diisi */
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .envelope-container.show {
+            display: block;
+            animation: fadeInUp 1s ease forwards;
+        }
+
+        /* Animasi Hati */
+        .heart {
+            color: #ff4d6d;
+            font-size: 50px;
+            margin-bottom: 20px;
+            animation: heartbeat 1.2s infinite;
+        }
+
+        /* Efek Teks Mengetik */
+        .typing-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #4a4a4a;
+            min-height: 150px;
+            text-align: left;
+            margin-bottom: 25px;
+            white-space: pre-line;
+        }
+
+        /* Kursor Ketik */
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            background-color: #ff4d6d;
+            animation: blink 0.7s infinite;
+        }
+
+        /* Tombol Interaktif */
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            opacity: 0;
+        }
+
+        .btn-container.show {
+            opacity: 1;
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        .btn-maaf {
+            background-color: #ff4d6d;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+            box-shadow: 0 5px 15px rgba(255, 77, 109, 0.3);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-wa {
+            background-color: #25d366;
+            box-shadow: 0 5px 15px rgba(37, 211, 102, 0.3);
+        }
+
+        .btn-maaf:hover {
+            background-color: #ff758f;
+            transform: scale(1.05);
+        }
+
+        .btn-wa:hover {
+            background-color: #20ba5a;
+        }
+
+        /* Keyframes Animasi */
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            20% { transform: scale(1.1); }
+            40% { transform: scale(1); }
+            60% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. POP-UP INPUT NAMA -->
+    <div class="overlay-name" id="overlayName">
+        <div class="name-box">
+            <h2>Siapa nama kamu? 😊</h2>
+            <input type="text" id="inputNama" placeholder="Ketik nama kamu di sini..." required>
+            <button class="btn-maaf" onclick="mulaiSurat()">Buka Surat ✨</button>
+        </div>
+    </div>
+
+    <!-- AUDIO MUSIK (Silakan ganti URL src di bawah dengan lagu pilihanmu) -->
+    <audio id="bgMusic" loop>
+        <source src="laguku.mp3.mpeg" type="audio/mp3">
+        Browser kamu tidak mendukung pemutar musik.
+    </audio>
+
+    <!-- 2. KONTAINER SURAT UTAMA -->
+    <div class="envelope-container" id="envelopeContainer">
+        <div class="heart">❤️</div>
+        
+        <!-- Area Teks Surat -->
+        <div class="typing-text"><span id="text-target"></span><span class="cursor" id="cursor">&nbsp;</span></div>
+        
+        <!-- Wadah Tombol -->
+        <div class="btn-container" id="btnContainer">
+            <button class="btn-maaf" onclick="terimaMaaf()">Dimaafin Kok 😊</button>
+            <a href="#" class="btn-maaf btn-wa" id="waLink" target="_blank">Kirim Pesan ke WA 💬</a>
+        </div>
+    </div>
+
+    <script>
+        const nomorWA = "6282218137636"; 
+        const isiPesanWA = "Iya, udah aku maafin kok. Jangan diulangin lagi ya! 😊❤️";
+        
+        const overlayName = document.getElementById("overlayName");
+        const envelopeContainer = document.getElementById("envelopeContainer");
+        const inputNama = document.getElementById("inputNama");
+        const target = document.getElementById("text-target");
+        const btnContainer = document.getElementById("btnContainer");
+        const kursor = document.getElementById("cursor");
+        const waLink = document.getElementById("waLink");
+        const musik = document.getElementById("bgMusic");
+
+        let index = 0;
+        const kecepatanKetik = 50; 
+        let pesan = "";
+
+        // Fungsi yang berjalan ketika tombol "Buka Surat" diklik
+        function mulaiSurat() {
+            const namaUser = inputNama.value.trim();
+            
+            if (namaUser === "") {
+                alert("Masukkan nama kamu dulu yaa... panggilannya aja kok!");
+                return;
+            }
+
+            // ISI SURAT OTOMATIS MENYESUAIKAN NAMA YANG DIINPUT
+            pesan = `Halo ${namaUser}...,
+
+Aku mau minta maaf ya atas kesalahanku kemarin. Aku tahu aku salah dan mungkin udah bikin kamu kesel atau sedih.
+
+Sama sekali gak ada niat buat kayak gitu. Semoga ${namaUser} mau maafin aku ya?
+
+Dari yang selalu mikirin kamu. ✨`;
+
+            // Hilangkan form nama dan munculkan surat
+            overlayName.classList.add("hide");
+            envelopeContainer.classList.add("show");
+
+            // Putar Musik Otomatis (Aman dari blokir browser karena dipicu klik user)
+            musik.volume = 0.5; // Mengatur volume (0.0 sampai 1.0)
+            musik.play().catch(error => console.log("Musik gagal berputar otomatis:", error));
+
+            // Set link WhatsApp
+            waLink.href = `https://api.whatsapp.com/send?phone=${nomorWA}&text=${encodeURIComponent(isiPesanWA)}`;
+
+            // Mulai animasi mengetik dengan jeda sedikit
+            setTimeout(mengetik, 500);
+        }
+
+        function mengetik() {
+            if (index < pesan.length) {
+                target.textContent += pesan.charAt(index);
+                index++;
+                setTimeout(mengetik, kecepatanKetik);
+            } else {
+                btnContainer.classList.add("show");
+                kursor.style.display = "none";
+            }
+        }
+
+        function terimaMaaf() {
+            alert("Makasih banyak ya udah dimaafin! ❤️ Janji gak bakal diulangin lagi.");
+        }
+    </script>
+</body>
+</html>
